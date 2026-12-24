@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "gap",
   "position": {
     "x": 48,
@@ -27,85 +27,8 @@
                 }
               },
               "queryRef": "dim_area.Area",
-              "nativeQueryRef": "Area"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_area_returns"
-                    }
-                  },
-                  "Property": "Gap Beat"
-                }
-              },
-              "queryRef": "fct_area_returns.Gap Beat",
-              "nativeQueryRef": "Gap Beat",
-              "displayName": "Beat"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_area_returns"
-                    }
-                  },
-                  "Property": "Gap Lost"
-                }
-              },
-              "queryRef": "fct_area_returns.Gap Lost",
-              "nativeQueryRef": "Gap Lost",
-              "displayName": "Lost"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_area_returns"
-                    }
-                  },
-                  "Property": "Gap Too Close"
-                }
-              },
-              "queryRef": "fct_area_returns.Gap Too Close",
-              "nativeQueryRef": "Gap Too Close",
-              "displayName": "Too close to call"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_area_returns"
-                    }
-                  },
-                  "Property": "Gap Not Enough"
-                }
-              },
-              "queryRef": "fct_area_returns.Gap Not Enough",
-              "nativeQueryRef": "Gap Not Enough",
-              "displayName": "Not enough data"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_area_returns"
-                    }
-                  },
-                  "Property": "Result Position"
-                }
-              },
-              "queryRef": "fct_area_returns.Result Position",
-              "nativeQueryRef": "Result Position"
+              "nativeQueryRef": "Area",
+              "active": true
             }
           ]
         },
@@ -187,6 +110,84 @@
               "displayName": "High end of range"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_area_returns"
+                    }
+                  },
+                  "Property": "Gap Beat"
+                }
+              },
+              "queryRef": "fct_area_returns.Gap Beat",
+              "nativeQueryRef": "Gap Beat",
+              "displayName": "Beat"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_area_returns"
+                    }
+                  },
+                  "Property": "Gap Lost"
+                }
+              },
+              "queryRef": "fct_area_returns.Gap Lost",
+              "nativeQueryRef": "Gap Lost",
+              "displayName": "Lost"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_area_returns"
+                    }
+                  },
+                  "Property": "Gap Too Close"
+                }
+              },
+              "queryRef": "fct_area_returns.Gap Too Close",
+              "nativeQueryRef": "Gap Too Close",
+              "displayName": "Too close to call"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_area_returns"
+                    }
+                  },
+                  "Property": "Gap Not Enough"
+                }
+              },
+              "queryRef": "fct_area_returns.Gap Not Enough",
+              "nativeQueryRef": "Gap Not Enough",
+              "displayName": "Not enough data"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_area_returns"
+                    }
+                  },
+                  "Property": "Result Position"
+                }
+              },
+              "queryRef": "fct_area_returns.Result Position",
+              "nativeQueryRef": "Result Position"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -204,8 +205,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

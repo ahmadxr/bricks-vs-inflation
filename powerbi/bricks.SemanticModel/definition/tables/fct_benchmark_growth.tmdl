@@ -1,23 +1,31 @@
 /// Growth in pounds of each alternative over each window.
 table fct_benchmark_growth
+	lineageTag: 3a2fdd19-94f9-49d8-8690-6e278231022c
 
 	column start_month
 		dataType: dateTime
 		isHidden
 		formatString: yyyy-mm-dd
+		lineageTag: 6ba409ec-2576-40f8-b74f-6fc96ef4ec02
 		summarizeBy: none
 		sourceColumn: start_month
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column end_month
 		dataType: dateTime
 		isHidden
 		formatString: yyyy-mm-dd
+		lineageTag: 3ac5412e-f134-4757-b90b-e02080a62422
 		summarizeBy: none
 		sourceColumn: end_month
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column benchmark
 		dataType: string
 		isHidden
+		lineageTag: 5233c576-d838-46df-8aff-515fef2746db
 		summarizeBy: none
 		sourceColumn: benchmark
 
@@ -25,12 +33,14 @@ table fct_benchmark_growth
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: fa166e29-615e-4ecb-ac7a-e2c7ae5054ec
 		summarizeBy: none
 		sourceColumn: growth
 
 	column window_key
 		dataType: string
 		isHidden
+		lineageTag: d6fa406f-c6dd-48cf-b010-48615aef9308
 		summarizeBy: none
 		sourceColumn: window_key
 
@@ -44,3 +54,4 @@ table fct_benchmark_growth
 				    WithWindow = Table.AddColumn(Typed, "window_key", each Date.ToText([start_month], "yyyy-MM") & "_" & Date.ToText([end_month], "yyyy-MM"), type text)
 				in
 				    WithWindow
+

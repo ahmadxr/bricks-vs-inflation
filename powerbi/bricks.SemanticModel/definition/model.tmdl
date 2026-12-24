@@ -2,8 +2,16 @@ model Model
 	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	discourageImplicitMeasures
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
 
 annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["dim_area","fct_area_returns","fct_benchmark_growth","fct_area_yield"]
+
+annotation PBI_ProTooling = ["DevMode"]
 
 ref table dim_area
 ref table dim_benchmark
@@ -13,3 +21,6 @@ ref table fct_benchmark_growth
 ref table fct_area_yield
 ref table 'Selling cost'
 ref table Choice
+
+ref cultureInfo en-US
+

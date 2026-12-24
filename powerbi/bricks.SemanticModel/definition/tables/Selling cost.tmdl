@@ -1,12 +1,15 @@
 /// Choices for the cost of selling: tax and commission.
 table 'Selling cost'
+	lineageTag: d0ef902f-263f-4caf-8a60-9c69f6808802
 
 	column 'Selling cost'
 		dataType: double
 		formatString: 0.0%
+		lineageTag: 60275e37-6f6e-41d1-b4c5-3c889096c67a
 		summarizeBy: none
 		sourceColumn: [Selling cost]
 
 	partition 'Selling cost' = calculated
 		mode: import
 		source = DATATABLE ( "Selling cost", DOUBLE, { { 0 }, { 0.025 }, { 0.05 }, { 0.075 }, { 0.1 } } )
+

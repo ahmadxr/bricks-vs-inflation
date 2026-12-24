@@ -1,20 +1,24 @@
 /// Price growth of each area against each benchmark, main price rule.
 table fct_area_returns
+	lineageTag: 8919c526-c9aa-4e0c-9f42-953e13bf5a92
 
 	/// Headline cities with a result.
 	measure 'Areas Total' = CALCULATE ( DISTINCTCOUNT ( fct_area_returns[area_id] ), dim_area[is_headline] = TRUE () )
 		formatString: 0
 		displayFolder: Headline
+		lineageTag: 6bcd2484-91db-4548-bd30-70e9b39f6cfd
 
 	/// Headline cities whose whole range is above the benchmark.
 	measure 'Areas Beat' = CALCULATE ( DISTINCTCOUNT ( fct_area_returns[area_id] ), dim_area[is_headline] = TRUE (), fct_area_returns[verdict_code] = "beat" ) + 0
 		formatString: 0
 		displayFolder: Headline
+		lineageTag: d95d7d8d-e393-4073-ac52-00aff2f773d3
 
 	/// Headline cities whose whole range is below the benchmark.
 	measure 'Areas Lost' = CALCULATE ( DISTINCTCOUNT ( fct_area_returns[area_id] ), dim_area[is_headline] = TRUE (), fct_area_returns[verdict_code] = "lost" ) + 0
 		formatString: 0
 		displayFolder: Headline
+		lineageTag: e9e624fb-ae52-483b-92cc-16d7c384de91
 
 	/// Page 1 title.
 	measure Headline =
@@ -22,28 +26,33 @@ table fct_area_returns
 			VAR _recent = SELECTEDVALUE ( dim_window[window_key] ) = "2025-08_2026-02"
 			VAR _phrase = IF ( _informal && _recent, "the dollar (no informal market then)", SELECTEDVALUE ( dim_benchmark[phrase], "the benchmark" ) )
 			RETURN
-			    [Areas Beat] & " of " & [Areas Total] & " new cities clearly beat " & _phrase
+			    [Areas Beat] & " of " & [Areas Total] & " new cities beat " & _phrase
 		displayFolder: Headline
+		lineageTag: bf3e701d-7eb6-474b-8418-0ad09c8f163d
 
 	/// Headline cities where the range crosses the benchmark.
 	measure 'Areas Too Close' = [Areas Total] - [Areas Beat] - [Areas Lost] - [Areas Not Enough]
 		formatString: 0
 		displayFolder: Headline
+		lineageTag: 35f3eff4-5509-491e-ae29-095aa45ba9f0
 
 	/// Price growth after dividing by the benchmark's growth.
 	measure 'Real Return' = SELECTEDVALUE ( fct_area_returns[real_return] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Returns
+		lineageTag: 1b6061c4-9ee1-4197-a4cb-56c259d695d4
 
 	/// Bottom of the 90% range.
 	measure 'Real Low' = SELECTEDVALUE ( fct_area_returns[real_lo] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Returns
+		lineageTag: 884081a2-3703-4556-9258-8c2dc3fa6005
 
 	/// Top of the 90% range.
 	measure 'Real High' = SELECTEDVALUE ( fct_area_returns[real_hi] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Returns
+		lineageTag: 413cea92-680d-4602-8a82-65da6e3de1b6
 
 	/// Result in words.
 	measure Verdict =
@@ -58,11 +67,13 @@ table fct_area_returns
 			        "Too close to call"
 			    )
 		displayFolder: Returns
+		lineageTag: d6680a6a-93d3-4148-af1a-51d36aa40bd3
 
 	/// Headline cities with fewer than 10 matching compounds.
 	measure 'Areas Not Enough' = CALCULATE ( DISTINCTCOUNT ( fct_area_returns[area_id] ), dim_area[is_headline] = TRUE (), fct_area_returns[enough_compounds] = FALSE () ) + 0
 		formatString: 0
 		displayFolder: Headline
+		lineageTag: e3098064-676c-4823-a18c-cb175603de23
 
 	/// Page 1 subtitle: how the other cities did.
 	measure 'Headline Detail' =
@@ -72,26 +83,31 @@ table fct_area_returns
 			RETURN
 			    "Apartment prices, " & SELECTEDVALUE ( dim_window[Window] ) & _lost & _close & _few & "."
 		displayFolder: Headline
+		lineageTag: f24c43f3-b3be-4f10-b4ba-60389b3b2e23
 
 	/// Gap to the chosen alternative, shown only when the verdict is beat.
 	measure 'Gap Beat' = IF ( [Verdict] = "Beat", [Real Return] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Chart
+		lineageTag: 092e9a34-c9e4-433a-820b-fa4397d1ab19
 
 	/// Gap to the chosen alternative, shown only when the verdict is lost.
 	measure 'Gap Lost' = IF ( [Verdict] = "Lost", [Real Return] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Chart
+		lineageTag: 2711ca8a-7aff-4f1c-8a60-f9d74123bc1a
 
 	/// Gap to the chosen alternative, shown only when the verdict is too close to call.
 	measure 'Gap Too Close' = IF ( [Verdict] = "Too close to call", [Real Return] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Chart
+		lineageTag: 3aaa03b8-936e-4e00-be01-df3a4bb9fb92
 
 	/// Gap to the chosen alternative, shown only when the verdict is not enough data.
 	measure 'Gap Not Enough' = IF ( [Verdict] = "Not enough data", [Real Return] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Chart
+		lineageTag: 0663fc1c-dd74-4b8b-a0a7-16a707ed0023
 
 	/// The gap in words, written at the end of each bar.
 	measure 'Gap Label' =
@@ -102,6 +118,7 @@ table fct_area_returns
 			        IF ( _gap = 0, "level", FORMAT ( ABS ( _gap ), "0%" ) & IF ( _gap < 0, " behind", " ahead" ) )
 			    )
 		displayFolder: Chart
+		lineageTag: f85ccda2-94d4-45e7-84eb-c73955298b0b
 
 	/// Largest gap in the chart. It sets the axis, so that the middle never moves.
 	measure 'Gap Scale' =
@@ -112,21 +129,25 @@ table fct_area_returns
 			)
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Chart
+		lineageTag: 1b8b13a8-fc47-4d59-a255-494bda6a7471
 
 	/// Room for bars and labels on the behind side.
 	measure 'Axis Start' = -1.35 * [Gap Scale]
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Chart
+		lineageTag: 5e18043f-6a9a-4396-9d1c-46c993458bdd
 
 	/// Room for bars, labels and the result column.
 	measure 'Axis End' = 2 * [Gap Scale]
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Chart
+		lineageTag: 4de2e454-becc-4698-b425-dfecb5c304a1
 
 	/// Where the result column starts.
 	measure 'Result Position' = IF ( NOT ISBLANK ( [Real Return] ), 1.5 * [Gap Scale] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Chart
+		lineageTag: 86cbf071-a45e-4400-a075-efb3545a21a5
 
 	/// Short name of the chosen alternative.
 	measure 'Compared With' =
@@ -138,18 +159,22 @@ table fct_area_returns
 			    "the dollar"
 			)
 		displayFolder: Chart
+		lineageTag: b3747dd9-3385-4592-b4b5-0bec613a0bc2
 
 	/// Heading of the left side.
 	measure 'Behind Heading' = "← Behind " & [Compared With]
 		displayFolder: Chart
+		lineageTag: a1f93774-863f-46da-b2fa-2a9d3b5fe24d
 
 	/// Heading of the right side.
 	measure 'Ahead Heading' = "Ahead of " & [Compared With] & " →"
 		displayFolder: Chart
+		lineageTag: 3dc88aaf-2d6b-4493-8b0d-1025d21b8e23
 
 	/// Number of compounds, with a word when there are too few.
 	measure 'Compounds Label' = IF ( NOT ISBLANK ( [Compounds] ), [Compounds] & IF ( [Compounds] < [Minimum Compounds], ", not enough" ) )
 		displayFolder: Evidence
+		lineageTag: f3d311af-cbab-4b8c-8177-e53744a7d027
 
 	/// What 1 million EGP grew to in each choice. Informal dollars are left out of the recent period, when there was no informal market.
 	measure 'Million Became' =
@@ -169,19 +194,23 @@ table fct_area_returns
 			    IF ( NOT ISBLANK ( _result ), 1000000 * ( 1 + _result ) )
 		formatString: 0,,.00"m"
 		displayFolder: One million
+		lineageTag: 529b3f0e-6a97-4943-b53b-9d713396a8a4
 
 	/// What 1 million EGP had to become to keep up with prices.
 	measure 'Million Needed' = 1000000 * ( 1 + CALCULATE ( [Benchmark Growth], dim_benchmark[benchmark] = "cpi" ) )
 		formatString: 0,,.00"m"
 		displayFolder: One million
+		lineageTag: e04f3d0e-f085-4355-a61a-88346a3d5016
 
 	/// Dark for the apartment, light for everything else.
 	measure 'Million Colour' = IF ( SELECTEDVALUE ( Choice[is_apartment] ), "#1E3A5F", "#CFD3D9" )
 		displayFolder: One million
+		lineageTag: c4f1b002-6b43-4418-af16-af599e8eeb3a
 
 	/// Readable text colour on each bar.
 	measure 'Million Label Colour' = IF ( SELECTEDVALUE ( Choice[is_apartment] ), "#FFFFFF", "#191919" )
 		displayFolder: One million
+		lineageTag: b879bd10-29b1-4b7b-bb0b-ba97eb158af5
 
 	/// Page 2 title.
 	measure 'Million Headline' =
@@ -193,6 +222,7 @@ table fct_area_returns
 			        "1 million EGP in " & _area & " became " & FORMAT ( 1 + [Price Growth], "0.00" ) & " million"
 			    )
 		displayFolder: One million
+		lineageTag: 8fc6ca08-32ba-422b-80a8-81118ed41848
 
 	/// Page 2 subtitle.
 	measure 'Million Detail' =
@@ -207,54 +237,65 @@ table fct_area_returns
 			        )
 			)
 		displayFolder: One million
+		lineageTag: be7851a6-eb03-4cef-ac46-6b977f1c786d
 
 	/// Page 3 title.
 	measure 'Evidence Headline' = ( [Areas Total] - [Areas Not Enough] ) & " of " & [Areas Total] & " cities have enough data for a verdict"
 		displayFolder: Evidence
+		lineageTag: 02946a77-5868-4d0a-b858-aa46334f68f9
 
 	/// Fewest matching compounds that allow a verdict.
 	measure 'Minimum Compounds' = 10
 		formatString: 0
 		displayFolder: Evidence
+		lineageTag: f0b64775-5da1-4bda-b6a4-9f7ae67bf3e0
 
 	/// Dark when there is enough data.
 	measure 'Evidence Colour' = IF ( [Compounds] >= 10, "#1E3A5F", "#D5D8DC" )
 		displayFolder: Evidence
+		lineageTag: b7bc3864-5a17-4fb9-adc0-fa9eea4e0887
 
 	/// Growth in asking price for the same compounds.
 	measure 'Price Growth' = SELECTEDVALUE ( fct_area_returns[growth] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Growth
+		lineageTag: 010327b1-45f0-4799-a4e7-5451c41aa625
 
 	/// Bottom of the 90% range of price growth.
 	measure 'Growth Low' = SELECTEDVALUE ( fct_area_returns[growth_lo] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Growth
+		lineageTag: b88f827e-dac1-49ca-9b53-4cd3513e2d86
 
 	/// Top of the 90% range of price growth.
 	measure 'Growth High' = SELECTEDVALUE ( fct_area_returns[growth_hi] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Growth
+		lineageTag: 6e0cb76c-cac9-4d21-8238-323d993a092f
 
 	/// Growth of the plain median price, which also moves when the mix of homes changes.
 	measure 'Plain Median Growth' = SELECTEDVALUE ( fct_area_returns[median_growth] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Growth
+		lineageTag: 5b3a8323-ba21-41b6-ab74-eef911c75f28
 
 	/// Growth of the alternative over the same months.
 	measure 'Benchmark Growth' = SELECTEDVALUE ( fct_benchmark_growth[growth] )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Growth
+		lineageTag: 88a1baaa-f4b0-41d4-b125-c85d3a6bdaf0
 
 	/// Yearly rent over price within the same compound and bedrooms, March 2026.
 	measure 'Matched Yield' = SELECTEDVALUE ( fct_area_yield[matched_yield] )
 		formatString: 0.0%
 		displayFolder: Rent and costs
+		lineageTag: ef36527d-cb92-4990-88da-3232dac9ddb9
 
 	/// Chosen selling cost. 5% when nothing is chosen.
 	measure 'Selling Cost Value' = SELECTEDVALUE ( 'Selling cost'[Selling cost], 0.05 )
 		formatString: 0.0%
 		displayFolder: Rent and costs
+		lineageTag: f8459906-25c0-4fb7-b4df-9df547d85788
 
 	/// Price only, after paying the selling cost.
 	measure 'Real Return After Costs' =
@@ -263,6 +304,7 @@ table fct_area_returns
 			    IF ( NOT ISBLANK ( _growth ), DIVIDE ( ( 1 + _growth ) * ( 1 - [Selling Cost Value] ), 1 + [Benchmark Growth] ) - 1 )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Rent and costs
+		lineageTag: 24cccd83-899a-4260-abb1-61b4c10db9e1
 
 	/// Estimate. Adds rent at the March 2026 yield, before empty months, repairs and tax.
 	measure 'Price Plus Rent Return' =
@@ -275,6 +317,7 @@ table fct_area_returns
 			    )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Rent and costs
+		lineageTag: c909d9ca-7d57-4b61-a4f1-911152689ba6
 
 	/// Estimate. Price plus rent, after the selling cost.
 	measure 'Price Plus Rent After Costs' =
@@ -290,25 +333,30 @@ table fct_area_returns
 			    )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Rent and costs
+		lineageTag: 9fedc962-c11d-463a-a2dc-c44d01c1bab3
 
 	/// Matched ads in the first month.
 	measure 'Ads At Start' = SELECTEDVALUE ( fct_area_returns[n_start] )
 		formatString: #,0
 		displayFolder: Evidence
+		lineageTag: 3e3b356d-2470-48e4-b081-6309872a896b
 
 	/// Matched ads in the last month.
 	measure 'Ads At End' = SELECTEDVALUE ( fct_area_returns[n_end] )
 		formatString: #,0
 		displayFolder: Evidence
+		lineageTag: 06a7230d-9a67-4cdb-bc62-c5eda7416adf
 
 	/// Compounds with ads at both dates.
 	measure Compounds = SELECTEDVALUE ( fct_area_returns[n_compounds] )
 		formatString: #,0
 		displayFolder: Evidence
+		lineageTag: 8503b396-11b7-4add-92e7-19eb3d88d78a
 
 	column area_id
 		dataType: string
 		isHidden
+		lineageTag: 289488ae-26d1-42fb-afd8-98346338f988
 		summarizeBy: none
 		sourceColumn: area_id
 
@@ -316,19 +364,26 @@ table fct_area_returns
 		dataType: dateTime
 		isHidden
 		formatString: yyyy-mm-dd
+		lineageTag: 1f8999f1-f859-4d42-9ada-8b601c06d1b4
 		summarizeBy: none
 		sourceColumn: start_month
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column end_month
 		dataType: dateTime
 		isHidden
 		formatString: yyyy-mm-dd
+		lineageTag: ab17ddbe-cde1-46db-b741-c0698312c515
 		summarizeBy: none
 		sourceColumn: end_month
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column benchmark
 		dataType: string
 		isHidden
+		lineageTag: 7fb180cb-34c3-482d-b335-d364b1b363c2
 		summarizeBy: none
 		sourceColumn: benchmark
 
@@ -336,6 +391,7 @@ table fct_area_returns
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0fb4cb82-457a-409f-9a7d-4323292f73c9
 		summarizeBy: none
 		sourceColumn: growth
 
@@ -343,6 +399,7 @@ table fct_area_returns
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: a4b104a4-0ab8-4a49-a65d-12850c7835c2
 		summarizeBy: none
 		sourceColumn: growth_lo
 
@@ -350,6 +407,7 @@ table fct_area_returns
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: fb4a218b-2afa-45af-bf63-f19d1a1d546d
 		summarizeBy: none
 		sourceColumn: growth_hi
 
@@ -357,6 +415,7 @@ table fct_area_returns
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: da82fa64-719c-4228-8ef4-fb39f0786d19
 		summarizeBy: none
 		sourceColumn: median_growth
 
@@ -364,6 +423,7 @@ table fct_area_returns
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 7b4ae42f-66ec-4a6b-bcb5-68ffad0e5aa4
 		summarizeBy: none
 		sourceColumn: real_return
 
@@ -371,6 +431,7 @@ table fct_area_returns
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: ecc986f8-cf09-487c-9a41-3fe2eed7422b
 		summarizeBy: none
 		sourceColumn: real_lo
 
@@ -378,12 +439,14 @@ table fct_area_returns
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 49ca8d33-1b1a-4699-9b94-0fdd0748c8c1
 		summarizeBy: none
 		sourceColumn: real_hi
 
 	column verdict_code
 		dataType: string
 		isHidden
+		lineageTag: fe7117d9-75b5-4ae0-ade2-29fc652d96a4
 		summarizeBy: none
 		sourceColumn: verdict
 
@@ -391,6 +454,7 @@ table fct_area_returns
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 97201c5a-0fab-4bb3-b8ab-1323ba50488a
 		summarizeBy: none
 		sourceColumn: safety_margin
 
@@ -398,6 +462,7 @@ table fct_area_returns
 		dataType: int64
 		isHidden
 		formatString: #,0
+		lineageTag: 31a1e22a-9e6b-40b6-9567-35f767d1fc08
 		summarizeBy: none
 		sourceColumn: n_start
 
@@ -405,6 +470,7 @@ table fct_area_returns
 		dataType: int64
 		isHidden
 		formatString: #,0
+		lineageTag: 19551039-4907-4a39-9d32-deb13d86b67d
 		summarizeBy: none
 		sourceColumn: n_end
 
@@ -412,18 +478,21 @@ table fct_area_returns
 		dataType: int64
 		isHidden
 		formatString: #,0
+		lineageTag: 80129619-cfdb-4de8-abda-359ec459ca6e
 		summarizeBy: none
 		sourceColumn: n_compounds
 
 	column enough_compounds
 		dataType: boolean
 		isHidden
+		lineageTag: b3944eba-3bd8-4770-bffa-8897f5c859f3
 		summarizeBy: none
 		sourceColumn: enough_compounds
 
 	column window_key
 		dataType: string
 		isHidden
+		lineageTag: 9c31c540-135f-4cf1-a5f4-832269e75ea3
 		summarizeBy: none
 		sourceColumn: window_key
 
@@ -437,3 +506,4 @@ table fct_area_returns
 				    WithWindow = Table.AddColumn(Typed, "window_key", each Date.ToText([start_month], "yyyy-MM") & "_" & Date.ToText([end_month], "yyyy-MM"), type text)
 				in
 				    WithWindow
+

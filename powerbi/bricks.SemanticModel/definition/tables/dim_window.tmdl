@@ -1,15 +1,18 @@
 /// The three periods that are compared.
 table dim_window
+	lineageTag: c2d25154-d18c-45db-9258-2187d7bec093
 
 	column window_key
 		dataType: string
 		isHidden
+		isKey
+		lineageTag: 7558f18e-7352-43a8-a21a-9fac5d52cfa7
 		summarizeBy: none
 		sourceColumn: [window_key]
-		isKey
 
 	column Window
 		dataType: string
+		lineageTag: d0b22909-1f4b-4d97-83e9-98bf43ce659a
 		summarizeBy: none
 		sourceColumn: [Window]
 		sortByColumn: window_order
@@ -18,6 +21,7 @@ table dim_window
 		dataType: double
 		isHidden
 		formatString: 0.00
+		lineageTag: 321a1b90-dd44-49c3-ae07-97bcd0b7438b
 		summarizeBy: none
 		sourceColumn: [years]
 
@@ -25,6 +29,7 @@ table dim_window
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 622c5bda-6fef-45c9-813c-bfef9f7edc71
 		summarizeBy: none
 		sourceColumn: [window_order]
 
@@ -39,3 +44,4 @@ table dim_window
 				        { "2025-08_2026-02", "Aug 2025 to Feb 2026", 0.5, 3 }
 				    }
 				)
+

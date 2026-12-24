@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "trust_period",
   "position": {
     "x": 987,
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_window.Window",
-              "nativeQueryRef": "Window"
+              "nativeQueryRef": "Window",
+              "active": true
             }
           ]
         }
@@ -293,11 +294,11 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "syncGroup": {
       "groupName": "window",
       "fieldChanges": true,
       "filterChanges": true
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

@@ -1,29 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
   "themeCollection": {
     "customTheme": {
       "name": "Bricks-d1db5133.json",
       "reportVersionAtImport": {
-        "visual": "2.9.0",
-        "report": "3.0.0",
-        "page": "2.0.0"
+        "visual": "2.15.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
       },
       "type": "RegisteredResources"
     }
   },
-  "resourcePackages": [
-    {
-      "name": "RegisteredResources",
-      "type": "RegisteredResources",
-      "items": [
-        {
-          "name": "Bricks-d1db5133.json",
-          "path": "Bricks-d1db5133.json",
-          "type": "CustomTheme"
-        }
-      ]
-    }
-  ],
   "objects": {
     "outspacePane": [
       {
@@ -46,7 +33,22 @@
       }
     ]
   },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "Bricks-d1db5133.json",
+          "path": "Bricks-d1db5133.json",
+          "type": "CustomTheme"
+        }
+      ]
+    }
+  ],
   "settings": {
-    "useStylableVisualContainerHeader": true
-  }
+    "useStylableVisualContainerHeader": true,
+    "useEnhancedTooltips": false
+  },
+  "linguisticSchemaSyncVersion": 2
 }

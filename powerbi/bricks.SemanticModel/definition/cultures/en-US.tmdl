@@ -1,0 +1,200 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "fct_area_returns.gap_beat": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fct_area_returns",
+			          "ConceptualProperty": "Gap Beat"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Beat": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fct_area_returns.gap_lost": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fct_area_returns",
+			          "ConceptualProperty": "Gap Lost"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Lost": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fct_area_returns.gap_too_close": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fct_area_returns",
+			          "ConceptualProperty": "Gap Too Close"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Too close to call": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fct_area_returns.gap_not_enough": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fct_area_returns",
+			          "ConceptualProperty": "Gap Not Enough"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Not enough data": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fct_area_returns.real_return": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fct_area_returns",
+			          "ConceptualProperty": "Real Return"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Gap": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fct_area_returns.price_growth": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fct_area_returns",
+			          "ConceptualProperty": "Price Growth"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Apartment prices": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fct_area_returns.benchmark_growth": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fct_area_returns",
+			          "ConceptualProperty": "Benchmark Growth"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Alternative": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fct_area_returns.real_low": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fct_area_returns",
+			          "ConceptualProperty": "Real Low"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Low end of range": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fct_area_returns.real_high": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fct_area_returns",
+			          "ConceptualProperty": "Real High"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "High end of range": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

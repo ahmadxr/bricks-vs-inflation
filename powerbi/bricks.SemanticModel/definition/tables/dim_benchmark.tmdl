@@ -1,15 +1,18 @@
 /// What the apartment is compared with.
 table dim_benchmark
+	lineageTag: 495f9578-fa9e-4d2b-b4a0-792b5889a440
 
 	column benchmark
 		dataType: string
 		isHidden
+		isKey
+		lineageTag: 6eef21f3-d510-4615-ad96-9ff8a57255a0
 		summarizeBy: none
 		sourceColumn: [benchmark]
-		isKey
 
 	column 'Benchmark name'
 		dataType: string
+		lineageTag: 9edc5b1e-dcf1-4dca-8279-6a14654725e0
 		summarizeBy: none
 		sourceColumn: [Benchmark name]
 		sortByColumn: benchmark_order
@@ -17,6 +20,7 @@ table dim_benchmark
 	column phrase
 		dataType: string
 		isHidden
+		lineageTag: 4a4cb4a3-94cf-4322-ad1c-67800d69a276
 		summarizeBy: none
 		sourceColumn: [phrase]
 
@@ -24,6 +28,7 @@ table dim_benchmark
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: b7da67aa-513f-46e3-b371-92d4eef7d027
 		summarizeBy: none
 		sourceColumn: [benchmark_order]
 
@@ -41,3 +46,4 @@ table dim_benchmark
 				        { "gold", "Gold", "gold", 6 }
 				    }
 				)
+

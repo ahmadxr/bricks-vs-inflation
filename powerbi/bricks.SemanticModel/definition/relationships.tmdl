@@ -21,3 +21,4 @@ relationship growth_window
 relationship yield_area
 	fromColumn: fct_area_yield.area_id
 	toColumn: dim_area.area_id
+

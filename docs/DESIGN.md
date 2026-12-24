@@ -126,7 +126,7 @@ Each page has one message, one chart and the same layout: the answer as the titl
 
 | Page | Message | Chart |
 |---|---|---|
-| Did bricks win? | X of 6 new cities clearly beat inflation | The gap to the chosen alternative per city: bars to the left are behind it, bars to the right are ahead |
+| Did bricks win? | X of 6 new cities beat inflation | The gap to the chosen alternative per city: bars to the left are behind it, bars to the right are ahead |
 | What 1 million became | 1 million EGP in New Cairo became 1.48 million | The apartment next to a certificate, dollars and gold. The subtitle gives the amount needed to match inflation |
 | Can you trust this? | 5 of 6 cities have enough data for a verdict | Matching compounds per city, and three plain statements. Cities below the minimum of 10 say "not enough" |
 

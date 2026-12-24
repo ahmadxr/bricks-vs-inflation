@@ -2,7 +2,9 @@
 
 **Did apartments in Cairo's new cities beat inflation? On price alone, from November 2023 to February 2026, none of the six cities clearly did.** Sheikh Zayed lost, four cities were too close to call, and one had too little data.
 
-![Page 1 of the dashboard: the gap between apartment prices and inflation in six new cities](reports/screenshots/1_did_bricks_win.png)
+**[Open the live dashboard](https://app.powerbi.com/view?r=eyJrIjoiMjE0MTlhMDQtNDE0Mi00ZWM5LThmZTEtM2JkMGFiYzY0MjIwIiwidCI6ImNmNzIyMWNkLTNiYzYtNDEwMS04NzYyLTU0ZjQ0ZjNiYzg5YSIsImMiOjl9&pageName=verdicts)** (no sign-in needed)
+
+[![Page 1 of the dashboard: the gap between apartment prices and inflation in six new cities](reports/screenshots/1_did_bricks_win.png)](https://app.powerbi.com/view?r=eyJrIjoiMjE0MTlhMDQtNDE0Mi00ZWM5LThmZTEtM2JkMGFiYzY0MjIwIiwidCI6ImNmNzIyMWNkLTNiYzYtNDEwMS04NzYyLTU0ZjQ0ZjNiYzg5YSIsImMiOjl9&pageName=verdicts)
 
 ## The result
 
@@ -47,6 +49,8 @@ flowchart LR
 The reasons behind each choice are in [DESIGN.md](docs/DESIGN.md).
 
 ## The dashboard
+
+The [live version](https://app.powerbi.com/view?r=eyJrIjoiMjE0MTlhMDQtNDE0Mi00ZWM5LThmZTEtM2JkMGFiYzY0MjIwIiwidCI6ImNmNzIyMWNkLTNiYzYtNDEwMS04NzYyLTU0ZjQ0ZjNiYzg5YSIsImMiOjl9&pageName=verdicts) is on Power BI. It is a copy of the finished results and does not update by itself.
 
 | What 1 million EGP became | Can you trust this? |
 |---|---|

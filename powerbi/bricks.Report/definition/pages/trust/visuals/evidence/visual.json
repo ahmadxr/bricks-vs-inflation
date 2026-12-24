@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "evidence",
   "position": {
     "x": 48,
@@ -27,25 +27,8 @@
                 }
               },
               "queryRef": "dim_area.Area",
-              "nativeQueryRef": "Area"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_area_returns"
-                    }
-                  },
-                  "Property": "Compounds"
-                }
-              },
-              "queryRef": "fct_area_returns.Compounds",
-              "nativeQueryRef": "Compounds"
+              "nativeQueryRef": "Area",
+              "active": true
             }
           ]
         },
@@ -80,6 +63,24 @@
               "nativeQueryRef": "Ads At End"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_area_returns"
+                    }
+                  },
+                  "Property": "Compounds"
+                }
+              },
+              "queryRef": "fct_area_returns.Compounds",
+              "nativeQueryRef": "Compounds"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -97,8 +98,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

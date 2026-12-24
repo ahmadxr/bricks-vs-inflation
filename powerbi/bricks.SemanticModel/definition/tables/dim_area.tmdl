@@ -1,30 +1,36 @@
 /// One row per city and per district.
 table dim_area
+	lineageTag: 1eed9361-5f72-4296-bf2d-af24d4594cec
 
 	column area_id
 		dataType: string
 		isHidden
+		isKey
+		lineageTag: 9934fbaa-5619-4fd3-8cd5-0cffdd48cf44
 		summarizeBy: none
 		sourceColumn: area_id
-		isKey
 
 	column level
 		dataType: string
+		lineageTag: fa64f5e2-32db-46ab-a511-76a0a36e08e1
 		summarizeBy: none
 		sourceColumn: level
 
 	column area_name
 		dataType: string
+		lineageTag: 89968124-9d30-4261-94b8-c20c40d11bcb
 		summarizeBy: none
 		sourceColumn: area_name
 
 	column city
 		dataType: string
+		lineageTag: 77a08e4d-5c9d-4cfa-8502-dbde98870404
 		summarizeBy: none
 		sourceColumn: city
 
 	column is_new_city
 		dataType: boolean
+		lineageTag: 4811834f-ef62-4806-977d-343f19371927
 		summarizeBy: none
 		sourceColumn: is_new_city
 
@@ -32,6 +38,7 @@ table dim_area
 		dataType: double
 		isHidden
 		formatString: 0.00
+		lineageTag: 3b2f6c94-c7ee-474e-befe-6b9dea996ca7
 		summarizeBy: none
 		sourceColumn: lat
 
@@ -39,6 +46,7 @@ table dim_area
 		dataType: double
 		isHidden
 		formatString: 0.00
+		lineageTag: 4dac9239-d839-4cd3-9919-bc4692caedb0
 		summarizeBy: none
 		sourceColumn: lon
 
@@ -46,17 +54,20 @@ table dim_area
 	column is_headline = dim_area[area_id] IN { "new_cairo", "mostakbal_city", "6th_of_october", "sheikh_zayed", "new_capital", "shorouk" }
 		dataType: boolean
 		isHidden
+		lineageTag: 0fe6a721-528a-4dd9-906b-6cb6b14d1aa5
 		summarizeBy: none
 
 	/// True when the area has at least one growth result.
 	column has_result = NOT ISEMPTY ( RELATEDTABLE ( fct_area_returns ) )
 		dataType: boolean
 		isHidden
+		lineageTag: 61c637fb-5237-4248-ad7f-fac7a7c193a0
 		summarizeBy: none
 
 	/// City name, or "city, district", so that every label is unique.
 	column Area = IF ( dim_area[level] = "city", dim_area[area_name], dim_area[city] & ", " & dim_area[area_name] )
 		dataType: string
+		lineageTag: fd2cd510-e6fe-496d-9019-35922b9a886c
 		summarizeBy: none
 
 	partition dim_area = m
@@ -68,3 +79,4 @@ table dim_area
 				    Typed = Table.TransformColumnTypes(Data, {{"area_id", type text}, {"level", type text}, {"area_name", type text}, {"city", type text}, {"is_new_city", type logical}, {"lat", type number}, {"lon", type number}})
 				in
 				    Typed
+

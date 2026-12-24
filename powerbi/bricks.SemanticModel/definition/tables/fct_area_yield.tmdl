@@ -1,9 +1,11 @@
 /// Yearly rent as a share of price, March 2026, before costs.
 table fct_area_yield
+	lineageTag: f4c3e300-0cdf-40f6-817c-35bbdb345d55
 
 	column area_id
 		dataType: string
 		isHidden
+		lineageTag: a78d770b-5a1c-43c2-9040-de30953c6866
 		summarizeBy: none
 		sourceColumn: area_id
 
@@ -11,6 +13,7 @@ table fct_area_yield
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 269b7721-6183-45b7-a315-8ba4bde36b33
 		summarizeBy: none
 		sourceColumn: gross_yield
 
@@ -18,6 +21,7 @@ table fct_area_yield
 		dataType: double
 		isHidden
 		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: ae520950-f9de-4cfb-9c05-357cfd0e9852
 		summarizeBy: none
 		sourceColumn: matched_yield
 
@@ -25,6 +29,7 @@ table fct_area_yield
 		dataType: int64
 		isHidden
 		formatString: #,0
+		lineageTag: 8d24530e-baac-43ac-93fb-b269e0c8a35f
 		summarizeBy: none
 		sourceColumn: n_matched
 
@@ -32,6 +37,7 @@ table fct_area_yield
 		dataType: int64
 		isHidden
 		formatString: #,0
+		lineageTag: a8804914-8dd0-40dd-9df0-ab010ee8ca69
 		summarizeBy: none
 		sourceColumn: n_rent
 
@@ -39,6 +45,7 @@ table fct_area_yield
 		dataType: int64
 		isHidden
 		formatString: #,0
+		lineageTag: 203e0235-9ab9-4db1-b3ad-5a18766d8f90
 		summarizeBy: none
 		sourceColumn: n_sale
 
@@ -51,3 +58,4 @@ table fct_area_yield
 				    Typed = Table.TransformColumnTypes(Data, {{"area_id", type text}, {"gross_yield", type number}, {"matched_yield", type number}, {"n_matched", Int64.Type}, {"n_rent", Int64.Type}, {"n_sale", Int64.Type}})
 				in
 				    Typed
+

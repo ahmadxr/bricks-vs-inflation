@@ -1,15 +1,18 @@
 /// What 1 million EGP could have been put into.
 table Choice
+	lineageTag: 5696c8ed-ce5e-46ca-8194-ba74a52ee130
 
 	column choice_key
 		dataType: string
 		isHidden
+		isKey
+		lineageTag: e9940c33-d6a2-4307-b789-d83b6fa2ab40
 		summarizeBy: none
 		sourceColumn: [choice_key]
-		isKey
 
 	column 'Choice name'
 		dataType: string
+		lineageTag: 21c0a332-4ba1-4ebf-8698-9e5703960ace
 		summarizeBy: none
 		sourceColumn: [Choice name]
 		sortByColumn: choice_order
@@ -17,6 +20,7 @@ table Choice
 	column is_apartment
 		dataType: boolean
 		isHidden
+		lineageTag: 005a6525-089f-4272-a4b5-81942619fe97
 		summarizeBy: none
 		sourceColumn: [is_apartment]
 
@@ -24,6 +28,7 @@ table Choice
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 98da4d9c-f287-4a5e-a056-f5f44f54798f
 		summarizeBy: none
 		sourceColumn: [choice_order]
 
@@ -43,3 +48,4 @@ table Choice
 				        { "gold", "Gold", FALSE, 8 }
 				    }
 				)
+
