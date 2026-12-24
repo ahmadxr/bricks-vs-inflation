@@ -1,0 +1,439 @@
+/// Price growth of each area against each benchmark, main price rule.
+table fct_area_returns
+
+	/// Headline cities with a result.
+	measure 'Areas Total' = CALCULATE ( DISTINCTCOUNT ( fct_area_returns[area_id] ), dim_area[is_headline] = TRUE () )
+		formatString: 0
+		displayFolder: Headline
+
+	/// Headline cities whose whole range is above the benchmark.
+	measure 'Areas Beat' = CALCULATE ( DISTINCTCOUNT ( fct_area_returns[area_id] ), dim_area[is_headline] = TRUE (), fct_area_returns[verdict_code] = "beat" ) + 0
+		formatString: 0
+		displayFolder: Headline
+
+	/// Headline cities whose whole range is below the benchmark.
+	measure 'Areas Lost' = CALCULATE ( DISTINCTCOUNT ( fct_area_returns[area_id] ), dim_area[is_headline] = TRUE (), fct_area_returns[verdict_code] = "lost" ) + 0
+		formatString: 0
+		displayFolder: Headline
+
+	/// Page 1 title.
+	measure Headline =
+			VAR _informal = SELECTEDVALUE ( dim_benchmark[benchmark] ) IN { "usd_parallel_low", "usd_parallel_high" }
+			VAR _recent = SELECTEDVALUE ( dim_window[window_key] ) = "2025-08_2026-02"
+			VAR _phrase = IF ( _informal && _recent, "the dollar (no informal market then)", SELECTEDVALUE ( dim_benchmark[phrase], "the benchmark" ) )
+			RETURN
+			    [Areas Beat] & " of " & [Areas Total] & " new cities clearly beat " & _phrase
+		displayFolder: Headline
+
+	/// Headline cities where the range crosses the benchmark.
+	measure 'Areas Too Close' = [Areas Total] - [Areas Beat] - [Areas Lost] - [Areas Not Enough]
+		formatString: 0
+		displayFolder: Headline
+
+	/// Price growth after dividing by the benchmark's growth.
+	measure 'Real Return' = SELECTEDVALUE ( fct_area_returns[real_return] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Returns
+
+	/// Bottom of the 90% range.
+	measure 'Real Low' = SELECTEDVALUE ( fct_area_returns[real_lo] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Returns
+
+	/// Top of the 90% range.
+	measure 'Real High' = SELECTEDVALUE ( fct_area_returns[real_hi] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Returns
+
+	/// Result in words.
+	measure Verdict =
+			VAR _verdict = SELECTEDVALUE ( fct_area_returns[verdict_code] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _verdict ), BLANK (),
+			        SELECTEDVALUE ( fct_area_returns[enough_compounds] ) = FALSE (), "Not enough data",
+			        _verdict = "beat", "Beat",
+			        _verdict = "lost", "Lost",
+			        "Too close to call"
+			    )
+		displayFolder: Returns
+
+	/// Headline cities with fewer than 10 matching compounds.
+	measure 'Areas Not Enough' = CALCULATE ( DISTINCTCOUNT ( fct_area_returns[area_id] ), dim_area[is_headline] = TRUE (), fct_area_returns[enough_compounds] = FALSE () ) + 0
+		formatString: 0
+		displayFolder: Headline
+
+	/// Page 1 subtitle: how the other cities did.
+	measure 'Headline Detail' =
+			VAR _close = IF ( [Areas Too Close] > 0, ". " & [Areas Too Close] & " too close to call" )
+			VAR _lost = IF ( [Areas Lost] > 0, ". " & [Areas Lost] & " lost" )
+			VAR _few = IF ( [Areas Not Enough] > 0, ". " & [Areas Not Enough] & " without enough data" )
+			RETURN
+			    "Apartment prices, " & SELECTEDVALUE ( dim_window[Window] ) & _lost & _close & _few & "."
+		displayFolder: Headline
+
+	/// Gap to the chosen alternative, shown only when the verdict is beat.
+	measure 'Gap Beat' = IF ( [Verdict] = "Beat", [Real Return] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Chart
+
+	/// Gap to the chosen alternative, shown only when the verdict is lost.
+	measure 'Gap Lost' = IF ( [Verdict] = "Lost", [Real Return] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Chart
+
+	/// Gap to the chosen alternative, shown only when the verdict is too close to call.
+	measure 'Gap Too Close' = IF ( [Verdict] = "Too close to call", [Real Return] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Chart
+
+	/// Gap to the chosen alternative, shown only when the verdict is not enough data.
+	measure 'Gap Not Enough' = IF ( [Verdict] = "Not enough data", [Real Return] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Chart
+
+	/// The gap in words, written at the end of each bar.
+	measure 'Gap Label' =
+			VAR _gap = ROUND ( [Real Return], 2 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Real Return] ),
+			        IF ( _gap = 0, "level", FORMAT ( ABS ( _gap ), "0%" ) & IF ( _gap < 0, " behind", " ahead" ) )
+			    )
+		displayFolder: Chart
+
+	/// Largest gap in the chart. It sets the axis, so that the middle never moves.
+	measure 'Gap Scale' =
+			CALCULATE (
+			    MAXX ( VALUES ( dim_area[Area] ), ABS ( [Real Return] ) ),
+			    ALL ( dim_area ),
+			    dim_area[is_headline] = TRUE ()
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Chart
+
+	/// Room for bars and labels on the behind side.
+	measure 'Axis Start' = -1.35 * [Gap Scale]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Chart
+
+	/// Room for bars, labels and the result column.
+	measure 'Axis End' = 2 * [Gap Scale]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Chart
+
+	/// Where the result column starts.
+	measure 'Result Position' = IF ( NOT ISBLANK ( [Real Return] ), 1.5 * [Gap Scale] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Chart
+
+	/// Short name of the chosen alternative.
+	measure 'Compared With' =
+			SWITCH (
+			    SELECTEDVALUE ( dim_benchmark[benchmark] ),
+			    "cpi", "inflation",
+			    "certificate", "the certificate",
+			    "gold", "gold",
+			    "the dollar"
+			)
+		displayFolder: Chart
+
+	/// Heading of the left side.
+	measure 'Behind Heading' = "← Behind " & [Compared With]
+		displayFolder: Chart
+
+	/// Heading of the right side.
+	measure 'Ahead Heading' = "Ahead of " & [Compared With] & " →"
+		displayFolder: Chart
+
+	/// Number of compounds, with a word when there are too few.
+	measure 'Compounds Label' = IF ( NOT ISBLANK ( [Compounds] ), [Compounds] & IF ( [Compounds] < [Minimum Compounds], ", not enough" ) )
+		displayFolder: Evidence
+
+	/// What 1 million EGP grew to in each choice. Informal dollars are left out of the recent period, when there was no informal market.
+	measure 'Million Became' =
+			VAR _option = SELECTEDVALUE ( Choice[choice_key] )
+			VAR _recent = SELECTEDVALUE ( dim_window[window_key] ) = "2025-08_2026-02"
+			VAR _growth = [Price Growth]
+			VAR _other = CALCULATE ( [Benchmark Growth], TREATAS ( { _option }, dim_benchmark[benchmark] ) )
+			VAR _result =
+			    SWITCH (
+			        _option,
+			        "price", _growth,
+			        "sold", IF ( NOT ISBLANK ( _growth ), ( 1 + _growth ) * ( 1 - [Selling Cost Value] ) - 1 ),
+			        "rent", IF ( NOT ISBLANK ( _growth ) && NOT ISBLANK ( [Matched Yield] ), _growth + [Matched Yield] * SELECTEDVALUE ( dim_window[years] ) ),
+			        IF ( NOT ( _recent && _option IN { "usd_parallel_low", "usd_parallel_high" } ), _other )
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( _result ), 1000000 * ( 1 + _result ) )
+		formatString: 0,,.00"m"
+		displayFolder: One million
+
+	/// What 1 million EGP had to become to keep up with prices.
+	measure 'Million Needed' = 1000000 * ( 1 + CALCULATE ( [Benchmark Growth], dim_benchmark[benchmark] = "cpi" ) )
+		formatString: 0,,.00"m"
+		displayFolder: One million
+
+	/// Dark for the apartment, light for everything else.
+	measure 'Million Colour' = IF ( SELECTEDVALUE ( Choice[is_apartment] ), "#1E3A5F", "#CFD3D9" )
+		displayFolder: One million
+
+	/// Readable text colour on each bar.
+	measure 'Million Label Colour' = IF ( SELECTEDVALUE ( Choice[is_apartment] ), "#FFFFFF", "#191919" )
+		displayFolder: One million
+
+	/// Page 2 title.
+	measure 'Million Headline' =
+			VAR _area = SELECTEDVALUE ( dim_area[Area], "this area" )
+			RETURN
+			    IF (
+			        ISBLANK ( [Price Growth] ),
+			        _area & ": not enough ads in this period",
+			        "1 million EGP in " & _area & " became " & FORMAT ( 1 + [Price Growth], "0.00" ) & " million"
+			    )
+		displayFolder: One million
+
+	/// Page 2 subtitle.
+	measure 'Million Detail' =
+			IF (
+			    ISBLANK ( [Price Growth] ),
+			    "Choose another area or period.",
+			    "Apartment price, " & SELECTEDVALUE ( dim_window[Window] ) & ". Keeping up with inflation needed " & FORMAT ( [Million Needed] / 1000000, "0.00" ) & " million. "
+			        & IF (
+			            [Compounds] < 10 || ISBLANK ( [Growth Low] ),
+			            "Rough guide only: too few matching compounds.",
+			            "Likely range: " & FORMAT ( 1 + [Growth Low], "0.00" ) & " to " & FORMAT ( 1 + [Growth High], "0.00" ) & " million."
+			        )
+			)
+		displayFolder: One million
+
+	/// Page 3 title.
+	measure 'Evidence Headline' = ( [Areas Total] - [Areas Not Enough] ) & " of " & [Areas Total] & " cities have enough data for a verdict"
+		displayFolder: Evidence
+
+	/// Fewest matching compounds that allow a verdict.
+	measure 'Minimum Compounds' = 10
+		formatString: 0
+		displayFolder: Evidence
+
+	/// Dark when there is enough data.
+	measure 'Evidence Colour' = IF ( [Compounds] >= 10, "#1E3A5F", "#D5D8DC" )
+		displayFolder: Evidence
+
+	/// Growth in asking price for the same compounds.
+	measure 'Price Growth' = SELECTEDVALUE ( fct_area_returns[growth] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+
+	/// Bottom of the 90% range of price growth.
+	measure 'Growth Low' = SELECTEDVALUE ( fct_area_returns[growth_lo] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+
+	/// Top of the 90% range of price growth.
+	measure 'Growth High' = SELECTEDVALUE ( fct_area_returns[growth_hi] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+
+	/// Growth of the plain median price, which also moves when the mix of homes changes.
+	measure 'Plain Median Growth' = SELECTEDVALUE ( fct_area_returns[median_growth] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+
+	/// Growth of the alternative over the same months.
+	measure 'Benchmark Growth' = SELECTEDVALUE ( fct_benchmark_growth[growth] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+
+	/// Yearly rent over price within the same compound and bedrooms, March 2026.
+	measure 'Matched Yield' = SELECTEDVALUE ( fct_area_yield[matched_yield] )
+		formatString: 0.0%
+		displayFolder: Rent and costs
+
+	/// Chosen selling cost. 5% when nothing is chosen.
+	measure 'Selling Cost Value' = SELECTEDVALUE ( 'Selling cost'[Selling cost], 0.05 )
+		formatString: 0.0%
+		displayFolder: Rent and costs
+
+	/// Price only, after paying the selling cost.
+	measure 'Real Return After Costs' =
+			VAR _growth = [Price Growth]
+			RETURN
+			    IF ( NOT ISBLANK ( _growth ), DIVIDE ( ( 1 + _growth ) * ( 1 - [Selling Cost Value] ), 1 + [Benchmark Growth] ) - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Rent and costs
+
+	/// Estimate. Adds rent at the March 2026 yield, before empty months, repairs and tax.
+	measure 'Price Plus Rent Return' =
+			VAR _growth = [Price Growth]
+			VAR _yield = [Matched Yield]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _growth ) && NOT ISBLANK ( _yield ),
+			        DIVIDE ( 1 + _growth + _yield * SELECTEDVALUE ( dim_window[years] ), 1 + [Benchmark Growth] ) - 1
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Rent and costs
+
+	/// Estimate. Price plus rent, after the selling cost.
+	measure 'Price Plus Rent After Costs' =
+			VAR _growth = [Price Growth]
+			VAR _yield = [Matched Yield]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _growth ) && NOT ISBLANK ( _yield ),
+			        DIVIDE (
+			            ( 1 + _growth ) * ( 1 - [Selling Cost Value] ) + _yield * SELECTEDVALUE ( dim_window[years] ),
+			            1 + [Benchmark Growth]
+			        ) - 1
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Rent and costs
+
+	/// Matched ads in the first month.
+	measure 'Ads At Start' = SELECTEDVALUE ( fct_area_returns[n_start] )
+		formatString: #,0
+		displayFolder: Evidence
+
+	/// Matched ads in the last month.
+	measure 'Ads At End' = SELECTEDVALUE ( fct_area_returns[n_end] )
+		formatString: #,0
+		displayFolder: Evidence
+
+	/// Compounds with ads at both dates.
+	measure Compounds = SELECTEDVALUE ( fct_area_returns[n_compounds] )
+		formatString: #,0
+		displayFolder: Evidence
+
+	column area_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: area_id
+
+	column start_month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: start_month
+
+	column end_month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: end_month
+
+	column benchmark
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: benchmark
+
+	column growth
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: growth
+
+	column growth_lo
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: growth_lo
+
+	column growth_hi
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: growth_hi
+
+	column median_growth
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: median_growth
+
+	column real_return
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: real_return
+
+	column real_lo
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: real_lo
+
+	column real_hi
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: real_hi
+
+	column verdict_code
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: verdict
+
+	column safety_margin
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: safety_margin
+
+	column n_start
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: n_start
+
+	column n_end
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: n_end
+
+	column n_compounds
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: n_compounds
+
+	column enough_compounds
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: enough_compounds
+
+	column window_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: window_key
+
+	partition fct_area_returns = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "bricks", [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "marts", Item = "fct_area_returns"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"area_id", type text}, {"start_month", type date}, {"end_month", type date}, {"benchmark", type text}, {"growth", type number}, {"growth_lo", type number}, {"growth_hi", type number}, {"median_growth", type number}, {"real_return", type number}, {"real_lo", type number}, {"real_hi", type number}, {"verdict", type text}, {"safety_margin", type number}, {"n_start", Int64.Type}, {"n_end", Int64.Type}, {"n_compounds", Int64.Type}, {"enough_compounds", type logical}}),
+				    WithWindow = Table.AddColumn(Typed, "window_key", each Date.ToText([start_month], "yyyy-MM") & "_" & Date.ToText([end_month], "yyyy-MM"), type text)
+				in
+				    WithWindow

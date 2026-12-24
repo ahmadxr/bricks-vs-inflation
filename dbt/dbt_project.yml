@@ -1,0 +1,25 @@
+name: bricks
+version: "1.0.0"
+profile: bricks
+flags:
+  send_anonymous_usage_stats: false
+models:
+  bricks:
+    staging:
+      +schema: staging
+    marts:
+      +schema: marts
+      +materialized: table
+seeds:
+  bricks:
+    +schema: staging
+    area_alias:
+      +column_types:
+        place: text
+        area_id: text
+        area_name: text
+        city: text
+        is_new_city: boolean
+        lat: double precision
+        lon: double precision
+        compound: text

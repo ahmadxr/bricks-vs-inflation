@@ -1,0 +1,12 @@
+/// Choices for the cost of selling: tax and commission.
+table 'Selling cost'
+
+	column 'Selling cost'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: [Selling cost]
+
+	partition 'Selling cost' = calculated
+		mode: import
+		source = DATATABLE ( "Selling cost", DOUBLE, { { 0 }, { 0.025 }, { 0.05 }, { 0.075 }, { 0.1 } } )

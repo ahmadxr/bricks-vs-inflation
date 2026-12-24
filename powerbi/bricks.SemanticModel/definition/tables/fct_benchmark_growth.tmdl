@@ -1,0 +1,46 @@
+/// Growth in pounds of each alternative over each window.
+table fct_benchmark_growth
+
+	column start_month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: start_month
+
+	column end_month
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: end_month
+
+	column benchmark
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: benchmark
+
+	column growth
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: growth
+
+	column window_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: window_key
+
+	partition fct_benchmark_growth = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "bricks", [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "marts", Item = "fct_benchmark_growth"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"start_month", type date}, {"end_month", type date}, {"benchmark", type text}, {"growth", type number}}),
+				    WithWindow = Table.AddColumn(Typed, "window_key", each Date.ToText([start_month], "yyyy-MM") & "_" & Date.ToText([end_month], "yyyy-MM"), type text)
+				in
+				    WithWindow

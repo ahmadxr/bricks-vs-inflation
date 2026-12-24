@@ -1,0 +1,219 @@
+version: 2
+models:
+  - name: stg_macro_monthly
+    columns:
+      - name: series
+        data_tests:
+          - accepted_values:
+              arguments: {values: [cpi_urban, usd_official, gold_usd_oz]}
+  - name: stg_listings_checked
+    description: Every apartment with its area and, if it fails a rule, the first reason.
+  - name: stg_listings
+    description: Clean apartments in Greater Cairo, one row per ad.
+    columns:
+      - name: row_hash
+        data_tests: [unique, not_null]
+      - name: area_id
+        description: A place missing from area_alias has no area_id and fails here.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_area'), field: area_id}
+      - name: purpose
+        data_tests:
+          - accepted_values:
+              arguments: {values: [sale, rent]}
+      - name: egp_per_m2
+        data_tests: [not_null]
+  - name: stg_listings_rejected
+    columns:
+      - name: row_hash
+        data_tests: [unique, not_null]
+      - name: reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [missing_price, missing_size, size_out_of_range, price_out_of_range, duplicate, out_of_scope]
+
+unit_tests:
+  - name: broker_reposts_count_once
+    description: Three identical ads leave one.
+    model: stg_listings_checked
+    given:
+      - input: source('raw', 'listings')
+        rows:
+          - {row_hash: "a", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "b", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "c", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+      - input: ref('area_alias')
+        rows:
+          - {place: "D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "The D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "Hyde Park, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: Hyde Park}
+          - {place: "Moved, North, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "North, New Cairo City, Cairo", area_id: north, city: New Cairo, compound: null}
+          - {place: Red Sea, area_id: out_of_scope, city: null, compound: null}
+    expect:
+      rows:
+        - {row_hash: a, reason: null}
+        - {row_hash: b, reason: duplicate}
+        - {row_hash: c, reason: duplicate}
+  - name: rent_listed_as_sale_is_rejected
+    description: A 25,000 EGP sale beside 6,000,000 EGP ones is a monthly rent.
+    model: stg_listings_checked
+    given:
+      - input: source('raw', 'listings')
+        rows:
+          - {row_hash: "a", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "b", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 151, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "c", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 152, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "d", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 25000, size_m2: 153, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+      - input: ref('area_alias')
+        rows:
+          - {place: "D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "The D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "Hyde Park, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: Hyde Park}
+          - {place: "Moved, North, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "North, New Cairo City, Cairo", area_id: north, city: New Cairo, compound: null}
+          - {place: Red Sea, area_id: out_of_scope, city: null, compound: null}
+    expect:
+      rows:
+        - {row_hash: a, reason: null}
+        - {row_hash: b, reason: null}
+        - {row_hash: c, reason: null}
+        - {row_hash: d, reason: price_out_of_range}
+  - name: two_spellings_give_one_area
+    description: Extra spaces and a second spelling reach the same area.
+    model: stg_listings_checked
+    given:
+      - input: source('raw', 'listings')
+        rows:
+          - {row_hash: "a", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "b", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 151, bedrooms: 3, location_raw: "A,  The D, New Cairo City, Cairo", compound: "A", payment_method: null}
+      - input: ref('area_alias')
+        rows:
+          - {place: "D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "The D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "Hyde Park, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: Hyde Park}
+          - {place: "Moved, North, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "North, New Cairo City, Cairo", area_id: north, city: New Cairo, compound: null}
+          - {place: Red Sea, area_id: out_of_scope, city: null, compound: null}
+    expect:
+      rows:
+        - {row_hash: a, area_id: d}
+        - {row_hash: b, area_id: d}
+  - name: moved_compound_keeps_its_area_and_name
+    description: The portal moved Hyde Park; both addresses must match.
+    model: stg_listings_checked
+    given:
+      - input: source('raw', 'listings')
+        rows:
+          - {row_hash: "a", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "Hyde Park, Compounds, D, New Cairo City, Cairo", compound: "Hyde Park", payment_method: null}
+          - {row_hash: "b", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 151, bedrooms: 3, location_raw: "Hyde Park, New Cairo City, Cairo", compound: null, payment_method: null}
+          - {row_hash: "c", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 152, bedrooms: 3, location_raw: "Moved, North, New Cairo City, Cairo", compound: "Moved", payment_method: null}
+          - {row_hash: "e", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 153, bedrooms: 3, location_raw: "Other, North, New Cairo City, Cairo", compound: "Other", payment_method: null}
+      - input: ref('area_alias')
+        rows:
+          - {place: "D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "The D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "Hyde Park, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: Hyde Park}
+          - {place: "Moved, North, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "North, New Cairo City, Cairo", area_id: north, city: New Cairo, compound: null}
+          - {place: Red Sea, area_id: out_of_scope, city: null, compound: null}
+    expect:
+      rows:
+        - {row_hash: a, area_id: d, compound: Hyde Park}
+        - {row_hash: b, area_id: d, compound: Hyde Park}
+        - {row_hash: c, area_id: d, compound: Moved}
+        - {row_hash: e, area_id: north, compound: Other}
+  - name: each_rule_gives_its_reason
+    description: Other property types are ignored; the first broken rule is reported.
+    model: stg_listings_checked
+    given:
+      - input: source('raw', 'listings')
+        rows:
+          - {row_hash: "a", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "b", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: null, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "c", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: null, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "d", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 20, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "e", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 501, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "f", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "X, Y, Hurghada, Red Sea", compound: "A", payment_method: null}
+          - {row_hash: "g", snapshot_month: "2026-03-01", purpose: "sale", property_type: "villa", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+      - input: ref('area_alias')
+        rows:
+          - {place: "D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "The D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "Hyde Park, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: Hyde Park}
+          - {place: "Moved, North, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "North, New Cairo City, Cairo", area_id: north, city: New Cairo, compound: null}
+          - {place: Red Sea, area_id: out_of_scope, city: null, compound: null}
+    expect:
+      rows:
+        - {row_hash: a, reason: null}
+        - {row_hash: b, reason: missing_price}
+        - {row_hash: c, reason: missing_size}
+        - {row_hash: d, reason: size_out_of_range}
+        - {row_hash: e, reason: size_out_of_range}
+        - {row_hash: f, reason: out_of_scope}
+  - name: studio_left_blank_in_february_2026
+    description: That file leaves bedrooms empty for studios.
+    model: stg_listings_checked
+    given:
+      - input: source('raw', 'listings')
+        rows:
+          - {row_hash: "a", snapshot_month: "2026-02-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: null, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "b", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: null, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+      - input: ref('area_alias')
+        rows:
+          - {place: "D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "The D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "Hyde Park, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: Hyde Park}
+          - {place: "Moved, North, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "North, New Cairo City, Cairo", area_id: north, city: New Cairo, compound: null}
+          - {place: Red Sea, area_id: out_of_scope, city: null, compound: null}
+    expect:
+      rows:
+        - {row_hash: a, bedrooms: 0}
+        - {row_hash: b, bedrooms: null}
+  - name: sales_and_rents_are_judged_separately
+    description: A normal rent is not an odd sale price.
+    model: stg_listings_checked
+    given:
+      - input: source('raw', 'listings')
+        rows:
+          - {row_hash: "a", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "b", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 151, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "c", snapshot_month: "2026-03-01", purpose: "rent", property_type: "apartment", price_egp: 50000, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+          - {row_hash: "d", snapshot_month: "2026-03-01", purpose: "rent", property_type: "apartment", price_egp: 52000, size_m2: 150, bedrooms: 3, location_raw: "A, D, New Cairo City, Cairo", compound: "A", payment_method: null}
+      - input: ref('area_alias')
+        rows:
+          - {place: "D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "The D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "Hyde Park, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: Hyde Park}
+          - {place: "Moved, North, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "North, New Cairo City, Cairo", area_id: north, city: New Cairo, compound: null}
+          - {place: Red Sea, area_id: out_of_scope, city: null, compound: null}
+    expect:
+      rows:
+        - {row_hash: a, reason: null}
+        - {row_hash: b, reason: null}
+        - {row_hash: c, reason: null}
+        - {row_hash: d, reason: null}
+  - name: unknown_place_is_not_hidden
+    description: It stays without an area, so the not_null test fails.
+    model: stg_listings_checked
+    given:
+      - input: source('raw', 'listings')
+        rows:
+          - {row_hash: "a", snapshot_month: "2026-03-01", purpose: "sale", property_type: "apartment", price_egp: 6000000, size_m2: 150, bedrooms: 3, location_raw: "A, Nowhere, New Cairo City, Cairo", compound: "A", payment_method: null}
+      - input: ref('area_alias')
+        rows:
+          - {place: "D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "The D, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "Hyde Park, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: Hyde Park}
+          - {place: "Moved, North, New Cairo City, Cairo", area_id: d, city: New Cairo, compound: null}
+          - {place: "North, New Cairo City, Cairo", area_id: north, city: New Cairo, compound: null}
+          - {place: Red Sea, area_id: out_of_scope, city: null, compound: null}
+    expect:
+      rows:
+        - {row_hash: a, area_id: null, reason: null}

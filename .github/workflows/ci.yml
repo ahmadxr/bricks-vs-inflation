@@ -1,0 +1,43 @@
+# Runs the whole pipeline on made-up ads. No real listing data is used or needed.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: bricks_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci -d bricks_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/bricks_test
+      TEST_DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/bricks_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install
+        run: uv sync --locked
+      - name: Load made-up ads and benchmarks
+        run: uv run python tests/made_up_data.py
+      - name: Clean the ads
+        run: uv run python -m bricks.dbt build --select +stg_listings +dim_area --indirect-selection buildable
+      - name: Estimate growth
+        run: uv run python -m bricks.growth
+      - name: Build and test returns and verdicts
+        run: uv run python -m bricks.dbt build --exclude tag:real_data
+      - name: Python tests
+        run: uv run pytest

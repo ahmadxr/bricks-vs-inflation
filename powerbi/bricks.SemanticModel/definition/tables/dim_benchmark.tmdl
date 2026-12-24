@@ -1,0 +1,43 @@
+/// What the apartment is compared with.
+table dim_benchmark
+
+	column benchmark
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: [benchmark]
+		isKey
+
+	column 'Benchmark name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Benchmark name]
+		sortByColumn: benchmark_order
+
+	column phrase
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: [phrase]
+
+	column benchmark_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [benchmark_order]
+
+	partition dim_benchmark = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "benchmark", STRING, "Benchmark name", STRING, "phrase", STRING, "benchmark_order", INTEGER,
+				    {
+				        { "cpi", "Inflation", "inflation", 1 },
+				        { "certificate", "19% certificate", "a 19% bank certificate", 2 },
+				        { "usd_official", "Official dollar", "the dollar at the official rate", 3 },
+				        { "usd_parallel_low", "Informal $ at 47", "dollars bought informally at 47 pounds", 4 },
+				        { "usd_parallel_high", "Informal $ at 52", "dollars bought informally at 52 pounds", 5 },
+				        { "gold", "Gold", "gold", 6 }
+				    }
+				)

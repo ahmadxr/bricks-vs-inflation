@@ -1,0 +1,45 @@
+/// What 1 million EGP could have been put into.
+table Choice
+
+	column choice_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: [choice_key]
+		isKey
+
+	column 'Choice name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Choice name]
+		sortByColumn: choice_order
+
+	column is_apartment
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: [is_apartment]
+
+	column choice_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [choice_order]
+
+	partition Choice = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "choice_key", STRING, "Choice name", STRING, "is_apartment", BOOLEAN, "choice_order", INTEGER,
+				    {
+				        { "price", "Apartment, price only", TRUE, 1 },
+				        { "rent", "Apartment, price plus rent", TRUE, 2 },
+				        { "sold", "Apartment, after selling cost", TRUE, 3 },
+				        { "certificate", "19% bank certificate", FALSE, 4 },
+				        { "usd_official", "Dollars, official rate", FALSE, 5 },
+				        { "usd_parallel_low", "Dollars, informal rate of 47", FALSE, 6 },
+				        { "usd_parallel_high", "Dollars, informal rate of 52", FALSE, 7 },
+				        { "gold", "Gold", FALSE, 8 }
+				    }
+				)

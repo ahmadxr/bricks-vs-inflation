@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: macro_monthly
+        description: Monthly inflation, official dollar and gold. Loaded by bricks.macro.
+      - name: listings
+        description: Listing snapshots without contact details. Loaded by bricks.listings.
+      - name: area_growth
+        description: Same-compound growth with 90% ranges, under three price rules. Loaded by bricks.growth.

@@ -1,0 +1,70 @@
+/// One row per city and per district.
+table dim_area
+
+	column area_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: area_id
+		isKey
+
+	column level
+		dataType: string
+		summarizeBy: none
+		sourceColumn: level
+
+	column area_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: area_name
+
+	column city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: city
+
+	column is_new_city
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_new_city
+
+	column lat
+		dataType: double
+		isHidden
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: lat
+
+	column lon
+		dataType: double
+		isHidden
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: lon
+
+	/// The six new cities in the headline.
+	column is_headline = dim_area[area_id] IN { "new_cairo", "mostakbal_city", "6th_of_october", "sheikh_zayed", "new_capital", "shorouk" }
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+
+	/// True when the area has at least one growth result.
+	column has_result = NOT ISEMPTY ( RELATEDTABLE ( fct_area_returns ) )
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+
+	/// City name, or "city, district", so that every label is unique.
+	column Area = IF ( dim_area[level] = "city", dim_area[area_name], dim_area[city] & ", " & dim_area[area_name] )
+		dataType: string
+		summarizeBy: none
+
+	partition dim_area = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "bricks", [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "marts", Item = "dim_area"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"area_id", type text}, {"level", type text}, {"area_name", type text}, {"city", type text}, {"is_new_city", type logical}, {"lat", type number}, {"lon", type number}})
+				in
+				    Typed

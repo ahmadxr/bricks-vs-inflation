@@ -1,0 +1,53 @@
+/// Yearly rent as a share of price, March 2026, before costs.
+table fct_area_yield
+
+	column area_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: area_id
+
+	column gross_yield
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: gross_yield
+
+	column matched_yield
+		dataType: double
+		isHidden
+		formatString: 0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: matched_yield
+
+	column n_matched
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: n_matched
+
+	column n_rent
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: n_rent
+
+	column n_sale
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: n_sale
+
+	partition fct_area_yield = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "bricks", [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "marts", Item = "fct_area_yield"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"area_id", type text}, {"gross_yield", type number}, {"matched_yield", type number}, {"n_matched", Int64.Type}, {"n_rent", Int64.Type}, {"n_sale", Int64.Type}})
+				in
+				    Typed

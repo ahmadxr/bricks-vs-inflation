@@ -1,0 +1,13 @@
+# The values come from DATABASE_URL in .env. Run dbt with: uv run python -m bricks.dbt build
+bricks:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('BRICKS_DB_HOST') }}"
+      port: "{{ env_var('BRICKS_DB_PORT') | int }}"
+      user: "{{ env_var('BRICKS_DB_USER') }}"
+      password: "{{ env_var('BRICKS_DB_PASSWORD') }}"
+      dbname: "{{ env_var('BRICKS_DB_NAME') }}"
+      schema: staging
+      threads: 4

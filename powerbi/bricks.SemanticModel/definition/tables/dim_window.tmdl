@@ -1,0 +1,41 @@
+/// The three periods that are compared.
+table dim_window
+
+	column window_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: [window_key]
+		isKey
+
+	column Window
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Window]
+		sortByColumn: window_order
+
+	column years
+		dataType: double
+		isHidden
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: [years]
+
+	column window_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [window_order]
+
+	partition dim_window = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "window_key", STRING, "Window", STRING, "years", DOUBLE, "window_order", INTEGER,
+				    {
+				        { "2023-11_2026-02", "Nov 2023 to Feb 2026", 2.25, 1 },
+				        { "2023-11_2026-03", "Nov 2023 to Mar 2026", 2.3333333333, 2 },
+				        { "2025-08_2026-02", "Aug 2025 to Feb 2026", 0.5, 3 }
+				    }
+				)

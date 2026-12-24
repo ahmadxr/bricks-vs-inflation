@@ -1,0 +1,165 @@
+version: 2
+models:
+  - name: dim_area
+    description: One row per district and one per city in Greater Cairo.
+    columns:
+      - name: area_id
+        data_tests: [unique, not_null]
+      - name: city
+        data_tests: [not_null]
+      - name: is_new_city
+        description: True for the planned new cities, such as New Cairo and Badr.
+        data_tests: [not_null]
+  - name: fct_benchmark_growth
+    description: Growth of each alternative investment in EGP over each window, as a fraction.
+    columns:
+      - name: benchmark
+        data_tests:
+          - accepted_values:
+              arguments: {values: [cpi, usd_official, usd_parallel_low, usd_parallel_high, gold, certificate]}
+      - name: growth
+        data_tests: [not_null]
+  - name: fct_area_yield
+    description: Yearly rent as a share of the price, March 2026, before any costs.
+    columns:
+      - name: area_id
+        data_tests:
+          - unique
+          - relationships:
+              arguments: {to: ref('dim_area'), field: area_id}
+  - name: fct_area_returns
+    description: >
+      Price growth of each area against each benchmark. A verdict of beat or lost
+      needs the whole 90% range on one side of zero under all three price rules,
+      and at least 10 matching compounds. Anything else is too_close.
+    columns:
+      - name: area_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_area'), field: area_id}
+      - name: verdict
+        data_tests:
+          - accepted_values:
+              arguments: {values: [beat, too_close, lost]}
+      - name: real_return
+        data_tests: [not_null]
+
+unit_tests:
+  - name: benchmarks_from_simple_numbers
+    description: Prices +50%, dollar 30 to 45, gold in USD doubles, 12% certificate for one month.
+    model: fct_benchmark_growth
+    given:
+      - input: ref('windows')
+        rows:
+          - {start_month: "2023-11-01", end_month: "2023-12-01"}
+      - input: ref('stg_macro_monthly')
+        rows:
+          - {month: "2023-11-01", series: cpi_urban, value: 100}
+          - {month: "2023-12-01", series: cpi_urban, value: 150}
+          - {month: "2023-11-01", series: usd_official, value: 30}
+          - {month: "2023-12-01", series: usd_official, value: 45}
+          - {month: "2023-11-01", series: gold_usd_oz, value: 1000}
+          - {month: "2023-12-01", series: gold_usd_oz, value: 2000}
+      - input: ref('parallel_fx')
+        rows:
+          - {month: "2023-11-01", egp_per_usd_low: 36, egp_per_usd_high: 50}
+      - input: ref('certificate_rates')
+        rows:
+          - {month: "2023-11-01", annual_rate: 0.12}
+    expect:
+      rows:
+        - {benchmark: cpi, growth: "0.500000"}
+        - {benchmark: usd_official, growth: "0.500000"}
+        - {benchmark: usd_parallel_low, growth: "0.250000"}
+        - {benchmark: usd_parallel_high, growth: "-0.100000"}
+        - {benchmark: gold, growth: "2.000000"}
+        - {benchmark: certificate, growth: "0.010000"}
+  - name: no_parallel_market_means_the_official_rate
+    model: fct_benchmark_growth
+    given:
+      - input: ref('windows')
+        rows:
+          - {start_month: "2025-08-01", end_month: "2025-09-01"}
+      - input: ref('stg_macro_monthly')
+        rows:
+          - {month: "2025-08-01", series: usd_official, value: 40}
+          - {month: "2025-09-01", series: usd_official, value: 44}
+      - input: ref('parallel_fx')
+        rows: []
+      - input: ref('certificate_rates')
+        rows: []
+    expect:
+      rows:
+        - {benchmark: usd_official, growth: "0.100000"}
+        - {benchmark: usd_parallel_low, growth: "0.100000"}
+        - {benchmark: usd_parallel_high, growth: "0.100000"}
+  - name: yearly_rent_over_price_with_thirty_of_each
+    description: Rent 100 a month against a price of 12,000 is 10% a year. 29 rents are not enough.
+    model: fct_area_yield
+    given:
+      - input: ref('stg_listings')
+        format: sql
+        rows: |
+          select 'c__a' as area_id, date '2026-03-01' as snapshot_month, 'rent' as purpose, 100.0::double precision as egp_per_m2, null::text as compound, 2 as bedrooms from generate_series(1, 30)
+          union all select 'c__a', date '2026-03-01', 'sale', 12000, null, 2 from generate_series(1, 30)
+          union all select 'c__a', date '2023-11-01', 'sale', 1, null, 2 from generate_series(1, 99)
+          union all select 'd__b', date '2026-03-01', 'rent', 100, null, 2 from generate_series(1, 29)
+          union all select 'd__b', date '2026-03-01', 'sale', 12000, null, 2 from generate_series(1, 30)
+    expect:
+      rows:
+        - {area_id: c__a, gross_yield: "0.100000", n_rent: 30, n_sale: 30}
+        - {area_id: c, gross_yield: "0.100000", n_rent: 30, n_sale: 30}
+
+  - name: matched_yield_ignores_a_different_mix_of_homes
+    description: >
+      Compound x earns 10% a year. Compound y has costly rents and nothing for sale, so it
+      lifts the plain yield to 40%. Two rents of three-bedroom homes are too few to use.
+    model: fct_area_yield
+    given:
+      - input: ref('stg_listings')
+        format: sql
+        rows: |
+          select 'c__a' as area_id, date '2026-03-01' as snapshot_month, 'rent' as purpose, 100.0::double precision as egp_per_m2, 'x' as compound, 2 as bedrooms from generate_series(1, 30)
+          union all select 'c__a', date '2026-03-01', 'sale', 12000, 'x', 2 from generate_series(1, 30)
+          union all select 'c__a', date '2026-03-01', 'rent', 400, 'y', 2 from generate_series(1, 31)
+          union all select 'c__a', date '2026-03-01', 'rent', 900, 'x', 3 from generate_series(1, 2)
+          union all select 'c__a', date '2026-03-01', 'sale', 12000, 'x', 3 from generate_series(1, 30)
+    expect:
+      rows:
+        - {area_id: c__a, gross_yield: "0.400000", matched_yield: "0.100000", n_matched: 30}
+        - {area_id: c, gross_yield: "0.400000", matched_yield: "0.100000", n_matched: 30}
+
+  - name: real_returns_and_verdicts
+    description: >
+      Inflation is 50%. Growth of 80% is a real return of 20%, not 30%. A range from
+      -2% to 5% is too close, and so are price rules that disagree or 9 compounds.
+    model: fct_area_returns
+    given:
+      - input: source('raw', 'area_growth')
+        rows:
+          - {area_id: win, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 5, growth: 0.8, growth_lo: 0.65, growth_hi: 0.95, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: win, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 4, growth: 0.8, growth_lo: 0.65, growth_hi: 0.95, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: win, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 3, growth: 0.8, growth_lo: 0.65, growth_hi: 0.95, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: near, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 5, growth: 0.52, growth_lo: 0.47, growth_hi: 0.575, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: near, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 4, growth: 0.52, growth_lo: 0.47, growth_hi: 0.575, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: near, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 3, growth: 0.52, growth_lo: 0.47, growth_hi: 0.575, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: rules_differ, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 5, growth: 0.8, growth_lo: 0.65, growth_hi: 0.95, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: rules_differ, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 4, growth: 0.7, growth_lo: 0.6, growth_hi: 0.8, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: rules_differ, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 3, growth: 0.6, growth_lo: 0.45, growth_hi: 0.7, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: loser, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 5, growth: 0.2, growth_lo: 0.05, growth_hi: 0.35, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: loser, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 4, growth: 0.2, growth_lo: 0.05, growth_hi: 0.35, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: loser, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 3, growth: 0.2, growth_lo: 0.05, growth_hi: 0.35, n_compounds: 20, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: few, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 5, growth: 0.8, growth_lo: 0.65, growth_hi: 0.95, n_compounds: 9, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: few, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 4, growth: 0.8, growth_lo: 0.65, growth_hi: 0.95, n_compounds: 9, n_start: 50, n_end: 50, median_growth: 0}
+          - {area_id: few, level: city, start_month: "2023-11-01", end_month: "2026-02-01", price_rule: 3, growth: 0.8, growth_lo: 0.65, growth_hi: 0.95, n_compounds: 9, n_start: 50, n_end: 50, median_growth: 0}
+      - input: ref('fct_benchmark_growth')
+        rows:
+          - {start_month: "2023-11-01", end_month: "2026-02-01", benchmark: cpi, growth: 0.5}
+    expect:
+      rows:
+        - {area_id: win, real_return: "0.200000", real_lo: "0.100000", real_hi: "0.300000", verdict: beat, safety_margin: "0.166667"}
+        - {area_id: near, real_return: "0.013333", real_lo: "-0.020000", real_hi: "0.050000", verdict: too_close, safety_margin: "0.013158"}
+        - {area_id: rules_differ, real_return: "0.200000", real_lo: "0.100000", real_hi: "0.300000", verdict: too_close, safety_margin: "0.166667"}
+        - {area_id: loser, real_return: "-0.200000", real_lo: "-0.300000", real_hi: "-0.100000", verdict: lost, safety_margin: "-0.250000"}
+        - {area_id: few, real_return: "0.200000", real_lo: "0.100000", real_hi: "0.300000", verdict: too_close, safety_margin: "0.166667"}

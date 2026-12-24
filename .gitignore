@@ -1,0 +1,18 @@
+data/raw/
+data/private/
+.env
+*.pbix
+**/.pbi/
+__pycache__/
+.venv/
+*.egg-info/
+.pytest_cache/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+dbt/.user.yml
+
+# Tools installed for this project only, not part of the work
+.claude/
+design-library/

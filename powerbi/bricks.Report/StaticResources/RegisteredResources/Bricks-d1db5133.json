@@ -1,0 +1,32 @@
+{
+  "name": "Bricks-d1db5133.json",
+  "dataColors": [
+    "#2A78D6",
+    "#EB6834",
+    "#6F6F6F",
+    "#A3A3A3",
+    "#00A888",
+    "#6A4CE2"
+  ],
+  "foreground": "#191919",
+  "background": "#FFFFFF",
+  "tableAccent": "#2A78D6",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#191919"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "color": "#191919"
+    },
+    "callout": {
+      "fontFace": "Segoe UI",
+      "color": "#191919"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "color": "#191919"
+    }
+  }
+}

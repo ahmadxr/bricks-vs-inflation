@@ -1,0 +1,23 @@
+relationship returns_area
+	fromColumn: fct_area_returns.area_id
+	toColumn: dim_area.area_id
+
+relationship returns_benchmark
+	fromColumn: fct_area_returns.benchmark
+	toColumn: dim_benchmark.benchmark
+
+relationship returns_window
+	fromColumn: fct_area_returns.window_key
+	toColumn: dim_window.window_key
+
+relationship growth_benchmark
+	fromColumn: fct_benchmark_growth.benchmark
+	toColumn: dim_benchmark.benchmark
+
+relationship growth_window
+	fromColumn: fct_benchmark_growth.window_key
+	toColumn: dim_window.window_key
+
+relationship yield_area
+	fromColumn: fct_area_yield.area_id
+	toColumn: dim_area.area_id

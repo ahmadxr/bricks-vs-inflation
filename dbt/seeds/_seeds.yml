@@ -1,0 +1,29 @@
+version: 2
+seeds:
+  - name: area_alias
+    description: >
+      Maps every way the portal writes a place to one area. The longest matching
+      address wins, so a single compound can be moved to another district. Places
+      outside Greater Cairo are listed by governorate as out_of_scope.
+    columns:
+      - name: place
+        description: "End of the address: 'district, town, governorate', a full address, or a governorate."
+        data_tests: [unique, not_null]
+      - name: area_id
+        data_tests: [not_null]
+      - name: compound
+        description: Filled only where the place itself is one gated community, such as Hyde Park.
+  - name: windows
+    description: The periods compared. "main" is the headline, "check" ends one file later, "recent" is the last six months.
+    columns:
+      - name: role
+        data_tests: [unique, not_null]
+  - name: certificate_rates
+    description: The bank certificate a saver could buy in that month.
+    columns:
+      - name: month
+        data_tests: [unique, not_null]
+  - name: parallel_fx
+    description: Range of informal dollar rates reported in that month.
+  - name: jll_check
+    description: Published yearly change from JLL. Used only to compare with, never as an input.
